@@ -11,7 +11,7 @@
 begin;
 -- 41: the coverage-authority block added six assertions to the thirty-five that
 -- were here, and the plan was bumped by seven.
-select plan(48);
+select plan(49);
 
 delete from public.catalog_scrape_runs;
 delete from public.catalog_listings;
@@ -299,6 +299,13 @@ set local role authenticated;
 select throws_ok($$select public.catalog_run_alive('00000000-0000-0000-0000-000000000000'::uuid, 1)$$,
   '42501', null, 'only the scraper may say a run is alive');
 reset role;
+
+reset role;
+select ok(
+  (select 'statement_timeout=120s' = any(proconfig) from pg_proc
+    where oid = 'public.catalog_run_complete(uuid, boolean)'::regprocedure),
+  'closing a run gets more than the API''s eight seconds'
+);
 
 select * from finish();
 rollback;

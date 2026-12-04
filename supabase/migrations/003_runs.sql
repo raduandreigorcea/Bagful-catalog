@@ -208,6 +208,8 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
+-- The sweep reads a whole shop; see 040.
+set statement_timeout = '120s'
 as $fn$
 declare
   v_run       public.catalog_scrape_runs%rowtype;
